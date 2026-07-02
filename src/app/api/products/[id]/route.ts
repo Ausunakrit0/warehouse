@@ -46,6 +46,13 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  await db.product.delete({ where: { id: Number(id) } });
-  return NextResponse.json({ success: true });
+  try {
+    await db.product.delete({ where: { id: Number(id) } });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json(
+      { error: "无法删除该货物，请先删除关联的出入库记录" },
+      { status: 400 }
+    );
+  }
 }

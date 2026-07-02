@@ -50,7 +50,7 @@ export default function UsersPage() {
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      toast.error((await res.json()).error);
+      try { toast.error((await res.json()).error); } catch { toast.error("操作失败"); }
       return;
     }
     toast.success("用户已创建");
@@ -62,7 +62,7 @@ export default function UsersPage() {
     if (!deleteTarget) return;
     const res = await fetch(`/api/users/${deleteTarget.id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error((await res.json()).error);
+      try { toast.error((await res.json()).error); } catch { toast.error("操作失败"); }
       return;
     }
     toast.success("用户已删除");

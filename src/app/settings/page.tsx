@@ -27,7 +27,7 @@ export default function SettingsPage() {
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      toast.error((await res.json()).error);
+      try { toast.error((await res.json()).error); } catch { toast.error("操作失败"); }
       return;
     }
     toast.success("密码已修改");

@@ -56,7 +56,7 @@ export default function ProductsPage() {
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      toast.error((await res.json()).error);
+      try { toast.error((await res.json()).error); } catch { toast.error("操作失败"); }
       return;
     }
     toast.success(editing ? "货物已更新" : "货物已添加");
@@ -69,7 +69,12 @@ export default function ProductsPage() {
     if (!deleteTarget) return;
     const res = await fetch(`/api/products/${deleteTarget.id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error((await res.json()).error);
+      try {
+        const data = await res.json();
+        toast.error(data.error || "删除失败");
+      } catch {
+        toast.error("删除失败，该货物可能有关联的出入库记录");
+      }
       return;
     }
     toast.success("货物已删除");

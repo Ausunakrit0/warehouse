@@ -74,7 +74,7 @@ export default function InboundPage() {
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      toast.error((await res.json()).error);
+      try { toast.error((await res.json()).error); } catch { toast.error("操作失败"); }
       return;
     }
     toast.success("入库成功");
