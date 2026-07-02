@@ -17,7 +17,8 @@ import { ProductDialog } from "@/components/product-dialog";
 import { DeleteConfirm } from "@/components/delete-confirm";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { toast } from "sonner";
-import { Pencil, Trash2, Plus } from "lucide-react";
+import { Pencil, Trash2, Plus, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 interface Product {
   id: number;
@@ -35,6 +36,7 @@ export default function ProductsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [search, setSearch] = useState("");
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
 
   const fetchProducts = useCallback(async () => {
@@ -82,6 +84,13 @@ export default function ProductsPage() {
     fetchProducts();
   }
 
+  const filtered = search
+    ? products.filter((p) =>
+        p.name.toLowerCase().includes(search.toLowerCase()) ||
+        (p.code && p.code.toLowerCase().includes(search.toLowerCase()))
+      )
+    : products;
+
   if (!user) return null;
 
   return (
@@ -96,6 +105,15 @@ export default function ProductsPage() {
             </Button>
           </CardHeader>
           <CardContent>
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="搜索货物名称或编号..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -109,7 +127,7 @@ export default function ProductsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {products.map((p) => (
+                {filtered.map((p) => (
                   <TableRow key={p.id} className={p.currentStock <= p.alertThreshold ? "bg-red-50" : ""}>
                     <TableCell className="font-medium">{p.name}</TableCell>
                     <TableCell>{p.code || "-"}</TableCell>

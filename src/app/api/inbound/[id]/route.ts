@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { Prisma } from "@prisma/client";
 
 export async function DELETE(
   req: NextRequest,
@@ -18,7 +19,7 @@ export async function DELETE(
     return NextResponse.json({ error: "记录不存在" }, { status: 404 });
   }
 
-  await db.$transaction(async (tx) => {
+  await db.$transaction(async (tx: Prisma.TransactionClient) => {
     await tx.inboundRecord.delete({ where: { id: Number(id) } });
     await tx.product.update({
       where: { id: record.productId },
