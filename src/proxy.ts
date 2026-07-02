@@ -21,8 +21,11 @@ export async function proxy(req: NextRequest) {
   }
 
   try {
-    await jwtVerify(token, secret);
-    return NextResponse.next();
+    const { payload } = await jwtVerify(token, secret);
+    const res = NextResponse.next();
+    res.headers.set("x-user-id", payload.sub || "");
+    res.headers.set("x-user-role", payload.role as string || "");
+    return res;
   } catch {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "登录已过期" }, { status: 401 });

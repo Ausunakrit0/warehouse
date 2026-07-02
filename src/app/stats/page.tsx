@@ -22,6 +22,7 @@ import {
 import { Sidebar } from "@/components/sidebar";
 import { MobileSidebar } from "@/components/sidebar-mobile";
 import { formatCurrency } from "@/lib/utils";
+import { Search } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 interface Summary {
@@ -43,6 +44,7 @@ export default function StatsPage() {
   const [filterProduct, setFilterProduct] = useState("");
   const [filterStart, setFilterStart] = useState("");
   const [filterEnd, setFilterEnd] = useState("");
+  const [search, setSearch] = useState("");
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
 
   const fetchReport = useCallback(async () => {
@@ -65,7 +67,11 @@ export default function StatsPage() {
 
   useEffect(() => { fetchReport(); }, [fetchReport]);
 
-  const chartData = summary.map((s) => ({
+  const filteredSummary = search
+    ? summary.filter((s) => s.name.toLowerCase().includes(search.toLowerCase()))
+    : summary;
+
+  const chartData = filteredSummary.map((s) => ({
     name: s.name,
     数量: s.totalQuantity,
     金额: s.totalAmount,
@@ -83,6 +89,15 @@ export default function StatsPage() {
               <CardTitle>统计分析</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="搜索货物名称..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
               <div className="flex gap-4 flex-wrap">
                 <div className="space-y-1">
                   <Label>货物筛选</Label>
@@ -137,7 +152,7 @@ export default function StatsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {summary.map((s, i) => (
+                  {filteredSummary.map((s, i) => (
                     <TableRow key={i}>
                       <TableCell className="font-medium">{s.name}</TableCell>
                       <TableCell>{s.unit}</TableCell>
@@ -145,7 +160,7 @@ export default function StatsPage() {
                       <TableCell className="text-right">{formatCurrency(s.totalAmount)}</TableCell>
                     </TableRow>
                   ))}
-                  {summary.length === 0 && (
+                  {filteredSummary.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={4} className="text-center text-muted-foreground">
                         暂无数据

@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { db } from "./db";
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET || "warehouse-secret-change-in-production");
@@ -24,6 +24,18 @@ export async function signToken(userId: number, role: string) {
 }
 
 export async function getSession() {
+  // Fast path: use headers set by proxy (avoids duplicate JWT verify)
+  const heads = await headers();
+  const userIdHeader = heads.get("x-user-id");
+  if (userIdHeader) {
+    const user = await db.user.findUnique({
+      where: { id: Number(userIdHeader) },
+      select: { id: true, username: true, role: true },
+    });
+    if (user) return user;
+  }
+
+  // Fallback: verify JWT directly (for non-HTTP contexts)
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;

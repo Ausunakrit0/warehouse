@@ -26,7 +26,7 @@ import { InboundDialog } from "@/components/inbound-dialog";
 import { DeleteConfirm } from "@/components/delete-confirm";
 import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Search } from "lucide-react";
 
 interface InboundRecord {
   id: number;
@@ -50,6 +50,7 @@ export default function InboundPage() {
   const [filterProduct, setFilterProduct] = useState("");
   const [filterStart, setFilterStart] = useState("");
   const [filterEnd, setFilterEnd] = useState("");
+  const [search, setSearch] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<InboundRecord | null>(null);
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
 
@@ -96,6 +97,10 @@ export default function InboundPage() {
     fetchRecords();
   }
 
+  const filteredRecords = search
+    ? records.filter((r) => r.product.name.toLowerCase().includes(search.toLowerCase()))
+    : records;
+
   if (!user) return null;
 
   return (
@@ -110,6 +115,15 @@ export default function InboundPage() {
             </Button>
           </CardHeader>
           <CardContent>
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="搜索货物名称..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
             <div className="flex flex-wrap gap-3 mb-4">
               <div className="w-40">
                 <Select value={filterProduct} onValueChange={(v) => setFilterProduct(v ?? "all")}>
@@ -145,7 +159,7 @@ export default function InboundPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {records.map((r) => (
+                {filteredRecords.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.product.name}</TableCell>
                     <TableCell className="text-right">{r.quantity} {r.product.unit}</TableCell>
