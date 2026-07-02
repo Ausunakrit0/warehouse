@@ -23,9 +23,10 @@ import {
 import { Sidebar } from "@/components/sidebar";
 import { MobileSidebar } from "@/components/sidebar-mobile";
 import { InboundDialog } from "@/components/inbound-dialog";
+import { DeleteConfirm } from "@/components/delete-confirm";
 import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 interface InboundRecord {
   id: number;
@@ -49,6 +50,7 @@ export default function InboundPage() {
   const [filterProduct, setFilterProduct] = useState("");
   const [filterStart, setFilterStart] = useState("");
   const [filterEnd, setFilterEnd] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<InboundRecord | null>(null);
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
 
   const fetchRecords = useCallback(async () => {
@@ -79,6 +81,18 @@ export default function InboundPage() {
     }
     toast.success("入库成功");
     setDialogOpen(false);
+    fetchRecords();
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    const res = await fetch(`/api/inbound/${deleteTarget.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      try { toast.error((await res.json()).error); } catch { toast.error("删除失败"); }
+      return;
+    }
+    toast.success("入库记录已删除");
+    setDeleteTarget(null);
     fetchRecords();
   }
 
@@ -127,6 +141,7 @@ export default function InboundPage() {
                   <TableHead>操作人</TableHead>
                   <TableHead>备注</TableHead>
                   <TableHead>时间</TableHead>
+                  {user.role === "admin" && <TableHead className="w-16" />}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -137,6 +152,13 @@ export default function InboundPage() {
                     <TableCell>{r.operator.username}</TableCell>
                     <TableCell>{r.note || "-"}</TableCell>
                     <TableCell>{formatDate(r.createdAt)}</TableCell>
+                    {user.role === "admin" && (
+                      <TableCell>
+                        <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(r)}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>
@@ -145,6 +167,12 @@ export default function InboundPage() {
         </Card>
 
         <InboundDialog open={dialogOpen} onOpenChange={setDialogOpen} onSave={handleSave} />
+        <DeleteConfirm
+          open={!!deleteTarget}
+          onOpenChange={() => setDeleteTarget(null)}
+          onConfirm={handleDelete}
+          description={`确定要删除该入库记录吗？库存将相应减少。`}
+        />
         <MobileSidebar />
       </div>
     </div>
