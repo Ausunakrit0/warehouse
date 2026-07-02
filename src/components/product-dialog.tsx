@@ -34,7 +34,7 @@ interface Props {
 
 export function ProductDialog({ open, onOpenChange, onSave, defaultValues, isAdmin }: Props) {
   const { register, handleSubmit, reset, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as any,
     defaultValues: defaultValues || { name: "", code: "", unit: "", unitPrice: 0, alertThreshold: 0 },
   });
 
@@ -50,7 +50,7 @@ export function ProductDialog({ open, onOpenChange, onSave, defaultValues, isAdm
         <DialogHeader>
           <DialogTitle>{defaultValues ? "编辑货物" : "新增货物"}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSave)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSave as any)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">名称 *</Label>
             <Input id="name" {...register("name")} />

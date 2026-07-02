@@ -49,7 +49,7 @@ export function OutboundDialog({ open, onOpenChange, onSave }: Props) {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const { register, handleSubmit, setValue, reset, watch, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as any,
     defaultValues: { productId: "", quantity: 0, unitPrice: 0, note: "" },
   });
 
@@ -65,7 +65,8 @@ export function OutboundDialog({ open, onOpenChange, onSave }: Props) {
     }
   }, [open, reset]);
 
-  function handleProductChange(productId: string) {
+  function handleProductChange(productId: string | null) {
+    if (!productId) return;
     setValue("productId", productId);
     const product = products.find((p) => p.id === Number(productId));
     if (product) {
@@ -80,7 +81,7 @@ export function OutboundDialog({ open, onOpenChange, onSave }: Props) {
         <DialogHeader>
           <DialogTitle>新增出库</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSave)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSave as any)} className="space-y-4">
           <div className="space-y-2">
             <Label>货物 *</Label>
             <Select onValueChange={handleProductChange}>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "请选择货物并填写有效数量" }, { status: 400 });
   }
 
-  const record = await db.$transaction(async (tx) => {
+  const record = await db.$transaction(async (tx: Prisma.TransactionClient) => {
     const r = await tx.inboundRecord.create({
       data: {
         productId: Number(productId),

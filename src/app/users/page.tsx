@@ -31,7 +31,7 @@ export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
-  const [me, setMe] = useState<{ username: string; role: string } | null>(null);
+  const [me, setMe] = useState<{ id: number; username: string; role: string } | null>(null);
 
   const fetchUsers = useCallback(async () => {
     const res = await fetch("/api/users");
@@ -39,7 +39,7 @@ export default function UsersPage() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/auth/me").then((r) => r.ok && r.json().then(setMe));
+    fetch("/api/auth/me").then((r) => { if (r.ok) r.json().then(setMe); });
     fetchUsers();
   }, [fetchUsers]);
 

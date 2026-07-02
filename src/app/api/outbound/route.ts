@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "请填写有效单价" }, { status: 400 });
   }
 
-  const record = await db.$transaction(async (tx) => {
+  const record = await db.$transaction(async (tx: Prisma.TransactionClient) => {
     const product = await tx.product.findUnique({ where: { id: Number(productId) } });
     if (!product) throw new Error("货物不存在");
     if (product.currentStock < Number(quantity)) {

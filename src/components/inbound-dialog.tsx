@@ -45,7 +45,7 @@ interface Props {
 export function InboundDialog({ open, onOpenChange, onSave }: Props) {
   const [products, setProducts] = useState<Product[]>([]);
   const { register, handleSubmit, setValue, reset, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as any,
     defaultValues: { productId: "", quantity: 0, note: "" },
   });
 
@@ -62,10 +62,10 @@ export function InboundDialog({ open, onOpenChange, onSave }: Props) {
         <DialogHeader>
           <DialogTitle>新增入库</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSave)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSave as any)} className="space-y-4">
           <div className="space-y-2">
             <Label>货物 *</Label>
-            <Select onValueChange={(v) => setValue("productId", v)}>
+            <Select onValueChange={(v) => setValue("productId", v as string)}>
               <SelectTrigger>
                 <SelectValue placeholder="选择货物" />
               </SelectTrigger>

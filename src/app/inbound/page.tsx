@@ -61,7 +61,7 @@ export default function InboundPage() {
   }, [filterProduct, filterStart, filterEnd]);
 
   useEffect(() => {
-    fetch("/api/auth/me").then((r) => r.ok && r.json().then(setUser));
+    fetch("/api/auth/me").then((r) => { if (r.ok) r.json().then(setUser); });
     fetch("/api/products").then((r) => r.json()).then(setProducts);
   }, []);
 
@@ -98,7 +98,7 @@ export default function InboundPage() {
           <CardContent>
             <div className="flex flex-wrap gap-3 mb-4">
               <div className="w-40">
-                <Select value={filterProduct} onValueChange={setFilterProduct}>
+                <Select value={filterProduct} onValueChange={(v) => setFilterProduct(v ?? "all")}>
                   <SelectTrigger>
                     <SelectValue placeholder="全部货物" />
                   </SelectTrigger>

@@ -43,7 +43,7 @@ export default function ProductsPage() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/auth/me").then((r) => r.ok && r.json().then(setUser));
+    fetch("/api/auth/me").then((r) => { if (r.ok) r.json().then(setUser); });
     fetchProducts();
   }, [fetchProducts]);
 

@@ -5,10 +5,10 @@ export async function GET() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const [totalProducts, alertProducts, todayInbound, todayOutbound] = await Promise.all([
+  const [totalProducts, allProducts, todayInbound, todayOutbound] = await Promise.all([
     db.product.count(),
-    db.product.count({
-      where: { currentStock: { lte: db.product.fields.alertThreshold } },
+    db.product.findMany({
+      select: { id: true, name: true, unit: true, currentStock: true, alertThreshold: true },
     }),
     db.inboundRecord.aggregate({
       where: { createdAt: { gte: today } },
@@ -20,16 +20,16 @@ export async function GET() {
     }),
   ]);
 
-  const products = await db.product.findMany({
-    where: { currentStock: { lte: db.product.fields.alertThreshold } },
-    select: { id: true, name: true, unit: true, currentStock: true, alertThreshold: true },
-  });
+  const alertProducts = allProducts.filter(
+    (p: { currentStock: number; alertThreshold: number }) =>
+      p.currentStock <= p.alertThreshold
+  );
 
   return NextResponse.json({
     totalProducts,
-    alertCount: alertProducts,
+    alertCount: alertProducts.length,
     todayInboundCount: todayInbound._sum.quantity || 0,
     todayOutboundAmount: todayOutbound._sum.totalPrice || 0,
-    alertProducts: products,
+    alertProducts,
   });
 }

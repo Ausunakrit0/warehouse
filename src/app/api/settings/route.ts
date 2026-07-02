@@ -51,7 +51,16 @@ export async function GET() {
 
   const csvRows = [
     "\uFEFF货物名称,数量,单价,总价,操作人,备注,时间",
-    ...records.map((r) =>
+    ...records.map(
+      (r: {
+        product: { name: string };
+        quantity: number;
+        unitPrice: number;
+        totalPrice: number;
+        operator: { username: string };
+        note: string | null;
+        createdAt: Date;
+      }) =>
       [
         r.product.name,
         r.quantity,

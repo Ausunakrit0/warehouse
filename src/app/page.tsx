@@ -26,7 +26,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
 
   useEffect(() => {
-    fetch("/api/auth/me").then((r) => r.ok && r.json().then(setUser));
+    fetch("/api/auth/me").then((r) => { if (r.ok) r.json().then(setUser); });
     fetch("/api/stats/overview").then((r) => r.json()).then(setOverview);
   }, []);
 

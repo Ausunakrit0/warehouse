@@ -59,7 +59,7 @@ export default function StatsPage() {
   }, [filterProduct, filterStart, filterEnd]);
 
   useEffect(() => {
-    fetch("/api/auth/me").then((r) => r.ok && r.json().then(setUser));
+    fetch("/api/auth/me").then((r) => { if (r.ok) r.json().then(setUser); });
     fetch("/api/products").then((r) => r.json()).then(setProducts);
   }, []);
 
@@ -86,7 +86,7 @@ export default function StatsPage() {
               <div className="flex gap-4 flex-wrap">
                 <div className="space-y-1">
                   <Label>货物筛选</Label>
-                  <Select value={filterProduct} onValueChange={setFilterProduct}>
+                  <Select value={filterProduct} onValueChange={(v) => setFilterProduct(v ?? "all")}>
                     <SelectTrigger className="w-40">
                       <SelectValue placeholder="全部" />
                     </SelectTrigger>
@@ -114,7 +114,7 @@ export default function StatsPage() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                     <YAxis />
-                    <Tooltip formatter={(value: number) => formatCurrency(value)} />
+                    <Tooltip formatter={(value) => formatCurrency(Number(value))} />
                     <Bar dataKey="金额" fill="#2563eb" name="金额" />
                   </BarChart>
                 </ResponsiveContainer>
