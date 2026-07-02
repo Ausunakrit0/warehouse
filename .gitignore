@@ -41,3 +41,12 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# database
+*.db
+*.db-wal
+*.db-shm
+auth
+auth-wal
+help
+help-wal
